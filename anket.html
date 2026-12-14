@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vefa Lokantası — Misafir Değerlendirme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f4ed;
+      --surface: #fffdf9;
+      --primary: #6b2421;      /* Sıcak bordo / geleneksel lokanta tonu */
+      --primary-hover: #521a18;
+      --accent: #b88b4a;       /* Pirinç / altın detay */
+      --text: #2a211e;
+      --muted: #6f625d;
+      --border: #e5dccf;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(42, 33, 30, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      background: var(--primary);
+      color: #fffdf9;
+      text-align: center;
+      padding: 28px 24px 24px;
+      position: relative;
+    }
+
+    .header::after {
+      content: "";
+      display: block;
+      width: 64px;
+      height: 2px;
+      background: var(--accent);
+      margin: 14px auto 0;
+      border-radius: 2px;
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 253, 249, 0.85);
+      margin-top: 6px;
+    }
+
+    form {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .question-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-block:last-of-type {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .q-label {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .q-num {
+      color: var(--primary);
+      margin-right: 4px;
+    }
+
+    /* Yıldız değerlendirme */
+    .stars {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .stars input {
+      display: none;
+    }
+
+    .stars label {
+      font-size: 2rem;
+      color: #dfd6c7;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .stars label:hover,
+    .stars label:hover ~ label,
+    .stars input:checked ~ label {
+      color: var(--accent);
+      transform: scale(1.08);
+    }
+
+    /* 1-10 Tavsiye (NPS) */
+    .nps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .nps-grid input {
+      display: none;
+    }
+
+    .nps-grid label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nps-grid input:checked + label {
+      background: var(--primary);
+      color: #fffdf9;
+      border-color: var(--primary);
+    }
+
+    .nps-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fffdf9;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: #b00020;
+      font-size: 0.85rem;
+      display: none;
+      text-align: center;
+    }
+
+    /* Teşekkür ekranı */
+    .thank-you {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .thank-you h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .thank-you p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header class="header">
+      <div class="brand">Vefa Lokantası</div>
+      <p class="subtitle">Görüşleriniz soframızı güzelleştirir • 30 saniyelik anket</p>
+    </header>
+
+    <form id="feedbackForm">
+      <!-- Soru 1 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">1.</span> Yemeklerin lezzetini ve porsiyonunu nasıl buldunuz?</div>
+        <div class="stars">
+          <input type="radio" id="l5" name="lezzet" value="5" required /><label for="l5">★</label>
+          <input type="radio" id="l4" name="lezzet" value="4" /><label for="l4">★</label>
+          <input type="radio" id="l3" name="lezzet" value="3" /><label for="l3">★</label>
+          <input type="radio" id="l2" name="lezzet" value="2" /><label for="l2">★</label>
+          <input type="radio" id="l1" name="lezzet" value="1" /><label for="l1">★</label>
+        </div>
+      </div>
+
+      <!-- Soru 2 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">2.</span> Servis hızımız ve ekibimizin ilgisi nasıldı?</div>
+        <div class="stars">
+          <input type="radio" id="h5" name="hizmet" value="5" required /><label for="h5">★</label>
+          <input type="radio" id="h4" name="hizmet" value="4" /><label for="h4">★</label>
+          <input type="radio" id="h3" name="hizmet" value="3" /><label for="h3">★</label>
+          <input type="radio" id="h2" name="hizmet" value="2" /><label for="h2">★</label>
+          <input type="radio" id="h1" name="hizmet" value="1" /><label for="h1">★</label>
+        </div>
+      </div>
+
+      <!-- Soru 3 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">3.</span> Ortam ve masa temizliğinden memnun kaldınız mı?</div>
+        <div class="stars">
+          <input type="radio" id="t5" name="temizlik" value="5" required /><label for="t5">★</label>
+          <input type="radio" id="t4" name="temizlik" value="4" /><label for="t4">★</label>
+          <input type="radio" id="t3" name="temizlik" value="3" /><label for="t3">★</label>
+          <input type="radio" id="t2" name="temizlik" value="2" /><label for="t2">★</label>
+          <input type="radio" id="t1" name="temizlik" value="1" /><label for="t1">★</label>
+        </div>
+      </div>
+
+      <!-- Soru 4 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">4.</span> Vefa Lokantası'nı yakınlarınıza tavsiye eder misiniz?</div>
+        <div class="nps-grid">
+          <input type="radio" id="n1" name="nps" value="1" required /><label for="n1">1</label>
+          <input type="radio" id="n2" name="nps" value="2" /><label for="n2">2</label>
+          <input type="radio" id="n3" name="nps" value="3" /><label for="n3">3</label>
+          <input type="radio" id="n4" name="nps" value="4" /><label for="n4">4</label>
+          <input type="radio" id="n5" name="nps" value="5" /><label for="n5">5</label>
+          <input type="radio" id="n6" name="nps" value="6" /><label for="n6">6</label>
+          <input type="radio" id="n7" name="nps" value="7" /><label for="n7">7</label>
+          <input type="radio" id="n8" name="nps" value="8" /><label for="n8">8</label>
+          <input type="radio" id="n9" name="nps" value="9" /><label for="n9">9</label>
+          <input type="radio" id="n10" name="nps" value="10" /><label for="n10">10</label>
+        </div>
+        <div class="nps-hints">
+          <span>Hiç tavsiye etmem</span>
+          <span>Kesinlikle tavsiye ederim</span>
+        </div>
+      </div>
+
+      <!-- İsteğe bağlı kısa yorum -->
+      <div class="question-block">
+        <label class="q-label" for="yorum">Eklemek istediğiniz bir not var mı? <span style="font-weight:400; color:var(--muted);">(İsteğe bağlı)</span></label>
+        <textarea id="yorum" name="yorum" placeholder="Öneri, beğeni veya şikayetinizi kısaca yazabilirsiniz..."></textarea>
+      </div>
+
+      <p class="error-msg" id="errorMsg">Gönderim sırasında bir sorun oluştu. Lütfen tekrar deneyin.</p>
+      <button type="submit" class="submit-btn" id="submitBtn">Değerlendirmeyi Gönder</button>
+    </form>
+
+    <section class="thank-you" id="thankYou">
+      <h2>Teşekkür Ederiz!</h2>
+      <p>Değerli geri bildiriminiz bize ulaştı. Sizi tekrar ağırlamaktan mutluluk duyarız.</p>
+      <a href="https://qrmenusam.github.io/vefalokantasi/" class="back-btn">Menüye Dön</a>
+    </section>
+  </main>
+
+  <script>
+    // Google Apps Script Web App URL'ini buraya yapıştır:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBbzLCvTH76-jjIr2LMYNvToZnsx6dmS5UiQ5SbPfPRiNl-sNrZyzyG2YS0JBxMsx8/exec";
+
+    const form = document.getElementById("feedbackForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const thankYou = document.getElementById("thankYou");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorMsg.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Gönderiliyor...";
+
+      const formData = new FormData(form);
+      const payload = {
+        lezzet: formData.get("lezzet"),
+        hizmet: formData.get("hizmet"),
+        temizlik: formData.get("temizlik"),
+        nps: formData.get("nps"),
+        yorum: formData.get("yorum").trim()
+      };
+
+      try {
+        // GitHub Pages CORS kısıtlamasına takılmamak için no-cors kullanıyoruz
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        form.style.display = "none";
+        thankYou.style.display = "block";
+      } catch (err) {
+        errorMsg.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Değerlendirmeyi Gönder";
+      }
+    });
+  </script>
+</body>
+</html>
