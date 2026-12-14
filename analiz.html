@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vefa Lokantası — Geri Bildirim Analizi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f8f4ed;
+      --surface: #fffdf9;
+      --primary: #6b2421;
+      --accent: #b88b4a;
+      --text: #2a211e;
+      --muted: #6f625d;
+      --border: #e5dccf;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      color: var(--primary);
+    }
+    .refresh-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .kpi-title { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 1.8rem; font-weight: 600; color: var(--primary); }
+    .chart-card { margin-bottom: 24px; }
+    .chart-card h2, .comments-card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .comment-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .loading { text-align: center; padding: 40px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Vefa Lokantası — Analiz Paneli</h1>
+        <p style="font-size:0.88rem; color:var(--muted);">Google Sheets verilerinden canlı özet</p>
+      </div>
+      <button class="refresh-btn" onclick="loadData()">Verileri Yenile</button>
+    </header>
+
+    <div id="loading" class="loading">Veriler yükleniyor...</div>
+
+    <div id="dashboard" style="display:none;">
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-title">Toplam Yanıt</div><div class="kpi-value" id="totalCount">0</div></div>
+        <div class="card"><div class="kpi-title">Lezzet (Ort.)</div><div class="kpi-value" id="avgLezzet">0.0</div></div>
+        <div class="card"><div class="kpi-title">Hizmet (Ort.)</div><div class="kpi-value" id="avgHizmet">0.0</div></div>
+        <div class="card"><div class="kpi-title">Temizlik (Ort.)</div><div class="kpi-value" id="avgTemizlik">0.0</div></div>
+        <div class="card"><div class="kpi-title">Tavsiye / NPS</div><div class="kpi-value" id="avgNps">0.0</div></div>
+      </div>
+
+      <div class="card chart-card">
+        <h2>Kategori Ortalamaları (5 üzerinden)</h2>
+        <canvas id="barChart" height="100"></canvas>
+      </div>
+
+      <div class="card comments-card">
+        <h2>Son Misafir Yorumları</h2>
+        <div id="commentsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Aynı Apps Script Web App URL'ini buraya yapıştır:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBbzLCvTH76-jjIr2LMYNvToZnsx6dmS5UiQ5SbPfPRiNl-sNrZyzyG2YS0JBxMsx8/exec";
+    let chartInstance = null;
+
+    async function loadData() {
+      document.getElementById("loading").style.display = "block";
+      document.getElementById("dashboard").style.display = "none";
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+
+        const count = data.length;
+        document.getElementById("totalCount").textContent = count;
+
+        if (count === 0) {
+          document.getElementById("loading").textContent = "Henüz anket verisi yok.";
+          return;
+        }
+
+        const avg = (key) => (data.reduce((sum, item) => sum + (item[key] || 0), 0) / count).toFixed(2);
+        const lAvg = avg("lezzet");
+        const hAvg = avg("hizmet");
+        const tAvg = avg("temizlik");
+        const nAvg = avg("nps");
+
+        document.getElementById("avgLezzet").textContent = lAvg + " ★";
+        document.getElementById("avgHizmet").textContent = hAvg + " ★";
+        document.getElementById("avgTemizlik").textContent = tAvg + " ★";
+        document.getElementById("avgNps").textContent = nAvg + " / 10";
+
+        // Grafik
+        const ctx = document.getElementById("barChart").getContext("2d");
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["Lezzet ve Porsiyon", "Hizmet ve İlgi", "Ortam ve Temizlik"],
+            datasets: [{
+              label: "Ortalama Puan",
+              data: [lAvg, hAvg, tAvg],
+              backgroundColor: ["#6b2421", "#b88b4a", "#8c5a3c"],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            scales: { y: { beginAtZero: true, max: 5 } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        // Yorumlar (en yeni üstte)
+        const commentsList = document.getElementById("commentsList");
+        const withComments = data.filter(d => d.yorum.trim() !== "").reverse();
+        commentsList.innerHTML = withComments.length
+          ? withComments.map(c => `
+              <div class="comment-item">
+                <div class="comment-meta">${c.tarih} • Tavsiye: ${c.nps}/10</div>
+                <div>${c.yorum.replace(/</g, "&lt;")}</div>
+              </div>
+            `).join("")
+          : '<p style="color:var(--muted); font-size:0.9rem;">Henüz yazılı yorum bırakılmamış.</p>';
+
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+      } catch (err) {
+        document.getElementById("loading").textContent = "Veriler alınırken hata oluştu. SCRIPT_URL ve Apps Script dağıtım ayarlarını kontrol edin.";
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
