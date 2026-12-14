@@ -3,330 +3,386 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vefa Lokantası — Geri Bildirim Analizi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>Vefa Lokantası — Misafir Değerlendirme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f8f4ed;
       --surface: #fffdf9;
-      --primary: #6b2421;
+      --primary: #6b2421;      /* Sıcak bordo / geleneksel lokanta tonu */
       --primary-hover: #521a18;
-      --accent: #b88b4a;
+      --accent: #b88b4a;       /* Pirinç / altın detay */
       --text: #2a211e;
       --muted: #6f625d;
       --border: #e5dccf;
-      --radius: 14px;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(42, 33, 30, 0.07);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
       background: var(--bg);
       color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
       padding: 24px 16px 48px;
+      line-height: 1.5;
     }
-    .container { max-width: 960px; margin: 0 auto; }
 
-    /* Şifre ekranı */
-    .login-box {
-      max-width: 380px;
-      margin: 60px auto;
+    .container {
+      width: 100%;
+      max-width: 520px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      background: var(--primary);
+      color: #fffdf9;
       text-align: center;
-      box-shadow: 0 12px 32px rgba(42, 33, 30, 0.06);
+      padding: 28px 24px 24px;
+      position: relative;
     }
-    .login-box h1 {
+
+    .header::after {
+      content: "";
+      display: block;
+      width: 64px;
+      height: 2px;
+      background: var(--accent);
+      margin: 14px auto 0;
+      border-radius: 2px;
+    }
+
+    .brand {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.9rem;
-      color: var(--primary);
-      margin-bottom: 6px;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
-    .login-box p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 18px;
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 253, 249, 0.85);
+      margin-top: 6px;
     }
-    .login-box input {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      background: var(--bg);
+
+    form {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .question-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-block:last-of-type {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .q-label {
+      font-weight: 600;
+      font-size: 0.96rem;
       color: var(--text);
-      outline: none;
     }
-    .login-box input:focus {
-      border-color: var(--primary);
-      background: #fff;
+
+    .q-num {
+      color: var(--primary);
+      margin-right: 4px;
     }
-    .login-error {
-      color: #b00020;
-      font-size: 0.84rem;
-      margin-bottom: 12px;
+
+    /* Yıldız değerlendirme */
+    .stars {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .stars input {
       display: none;
     }
 
-    header {
+    .stars label {
+      font-size: 2rem;
+      color: #dfd6c7;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .stars label:hover,
+    .stars label:hover ~ label,
+    .stars input:checked ~ label {
+      color: var(--accent);
+      transform: scale(1.08);
+    }
+
+    /* 1-10 Tavsiye (NPS) */
+    .nps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .nps-grid input {
+      display: none;
+    }
+
+    .nps-grid label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nps-grid input:checked + label {
+      background: var(--primary);
+      color: #fffdf9;
+      border-color: var(--primary);
+    }
+
+    .nps-hints {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    h1 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 2rem;
-      color: var(--primary);
-    }
-    .actions { display: flex; gap: 8px; }
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 500;
-      font-size: 0.9rem;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-outline {
-      background: transparent;
-      color: var(--primary);
-      border: 1px solid var(--primary);
-    }
-    .btn-outline:hover { background: rgba(107, 36, 33, 0.06); }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-    }
-    .kpi-title { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
-    .kpi-value { font-size: 1.8rem; font-weight: 600; color: var(--primary); }
-    .chart-card { margin-bottom: 24px; }
-    .chart-card h2, .comments-card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 14px;
-      color: var(--text);
-    }
-    .comment-item {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .comment-item:last-child { border-bottom: none; }
-    .comment-meta {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 4px;
     }
-    .loading { text-align: center; padding: 32px; color: var(--muted); display: none; }
+
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fffdf9;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: #b00020;
+      font-size: 0.85rem;
+      display: none;
+      text-align: center;
+    }
+
+    /* Teşekkür ekranı */
+    .thank-you {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .thank-you h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .thank-you p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Şifre Giriş Ekranı -->
-  <div class="login-box" id="loginBox">
-    <h1>Vefa Lokantası</h1>
-    <p>Analiz paneline erişmek için yönetici şifresini girin.</p>
-    <form id="loginForm">
-      <input type="password" id="passwordInput" placeholder="Yönetici şifresi" required autocomplete="current-password" />
-      <div class="login-error" id="loginError">Şifre hatalı. Lütfen tekrar deneyin.</div>
-      <button type="submit" class="btn" style="width:100%;" id="loginBtn">Giriş Yap</button>
-    </form>
-  </div>
-
-  <!-- Analiz Paneli -->
-  <div class="container" id="panelWrapper" style="display:none;">
-    <header>
-      <div>
-        <h1>Vefa Lokantası — Analiz Paneli</h1>
-        <p style="font-size:0.88rem; color:var(--muted);">Google Sheets verilerinden canlı özet</p>
-      </div>
-      <div class="actions">
-        <button class="btn" onclick="loadData()">Verileri Yenile</button>
-        <button class="btn btn-outline" onclick="logout()">Çıkış</button>
-      </div>
+  <main class="container">
+    <header class="header">
+      <div class="brand">Vefa Lokantası</div>
+      <p class="subtitle">Görüşleriniz soframızı güzelleştirir • 30 saniyelik anket</p>
     </header>
 
-    <div id="loading" class="loading">Veriler yükleniyor...</div>
-
-    <div id="dashboard" style="display:none;">
-      <div class="kpi-grid">
-        <div class="card"><div class="kpi-title">Toplam Yanıt</div><div class="kpi-value" id="totalCount">0</div></div>
-        <div class="card"><div class="kpi-title">Lezzet (Ort.)</div><div class="kpi-value" id="avgLezzet">0.0</div></div>
-        <div class="card"><div class="kpi-title">Hizmet (Ort.)</div><div class="kpi-value" id="avgHizmet">0.0</div></div>
-        <div class="card"><div class="kpi-title">Temizlik (Ort.)</div><div class="kpi-value" id="avgTemizlik">0.0</div></div>
-        <div class="card"><div class="kpi-title">Tavsiye / NPS</div><div class="kpi-value" id="avgNps">0.0</div></div>
+    <form id="feedbackForm">
+      <!-- Soru 1 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">1.</span> Yemeklerin lezzetini ve porsiyonunu nasıl buldunuz?</div>
+        <div class="stars">
+          <input type="radio" id="l5" name="lezzet" value="5" required /><label for="l5">★</label>
+          <input type="radio" id="l4" name="lezzet" value="4" /><label for="l4">★</label>
+          <input type="radio" id="l3" name="lezzet" value="3" /><label for="l3">★</label>
+          <input type="radio" id="l2" name="lezzet" value="2" /><label for="l2">★</label>
+          <input type="radio" id="l1" name="lezzet" value="1" /><label for="l1">★</label>
+        </div>
       </div>
 
-      <div class="card chart-card">
-        <h2>Kategori Ortalamaları (5 üzerinden)</h2>
-        <canvas id="barChart" height="100"></canvas>
+      <!-- Soru 2 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">2.</span> Servis hızımız ve ekibimizin ilgisi nasıldı?</div>
+        <div class="stars">
+          <input type="radio" id="h5" name="hizmet" value="5" required /><label for="h5">★</label>
+          <input type="radio" id="h4" name="hizmet" value="4" /><label for="h4">★</label>
+          <input type="radio" id="h3" name="hizmet" value="3" /><label for="h3">★</label>
+          <input type="radio" id="h2" name="hizmet" value="2" /><label for="h2">★</label>
+          <input type="radio" id="h1" name="hizmet" value="1" /><label for="h1">★</label>
+        </div>
       </div>
 
-      <div class="card comments-card">
-        <h2>Son Misafir Yorumları</h2>
-        <div id="commentsList"></div>
+      <!-- Soru 3 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">3.</span> Ortam ve masa temizliğinden memnun kaldınız mı?</div>
+        <div class="stars">
+          <input type="radio" id="t5" name="temizlik" value="5" required /><label for="t5">★</label>
+          <input type="radio" id="t4" name="temizlik" value="4" /><label for="t4">★</label>
+          <input type="radio" id="t3" name="temizlik" value="3" /><label for="t3">★</label>
+          <input type="radio" id="t2" name="temizlik" value="2" /><label for="t2">★</label>
+          <input type="radio" id="t1" name="temizlik" value="1" /><label for="t1">★</label>
+        </div>
       </div>
-    </div>
-  </div>
+
+      <!-- Soru 4 -->
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">4.</span> Vefa Lokantası'nı yakınlarınıza tavsiye eder misiniz?</div>
+        <div class="nps-grid">
+          <input type="radio" id="n1" name="nps" value="1" required /><label for="n1">1</label>
+          <input type="radio" id="n2" name="nps" value="2" /><label for="n2">2</label>
+          <input type="radio" id="n3" name="nps" value="3" /><label for="n3">3</label>
+          <input type="radio" id="n4" name="nps" value="4" /><label for="n4">4</label>
+          <input type="radio" id="n5" name="nps" value="5" /><label for="n5">5</label>
+          <input type="radio" id="n6" name="nps" value="6" /><label for="n6">6</label>
+          <input type="radio" id="n7" name="nps" value="7" /><label for="n7">7</label>
+          <input type="radio" id="n8" name="nps" value="8" /><label for="n8">8</label>
+          <input type="radio" id="n9" name="nps" value="9" /><label for="n9">9</label>
+          <input type="radio" id="n10" name="nps" value="10" /><label for="n10">10</label>
+        </div>
+        <div class="nps-hints">
+          <span>Hiç tavsiye etmem</span>
+          <span>Kesinlikle tavsiye ederim</span>
+        </div>
+      </div>
+
+      <!-- İsteğe bağlı kısa yorum -->
+      <div class="question-block">
+        <label class="q-label" for="yorum">Eklemek istediğiniz bir not var mı? <span style="font-weight:400; color:var(--muted);">(İsteğe bağlı)</span></label>
+        <textarea id="yorum" name="yorum" placeholder="Öneri, beğeni veya şikayetinizi kısaca yazabilirsiniz..."></textarea>
+      </div>
+
+      <p class="error-msg" id="errorMsg">Gönderim sırasında bir sorun oluştu. Lütfen tekrar deneyin.</p>
+      <button type="submit" class="submit-btn" id="submitBtn">Değerlendirmeyi Gönder</button>
+    </form>
+
+    <section class="thank-you" id="thankYou">
+      <h2>Teşekkür Ederiz!</h2>
+      <p>Değerli geri bildiriminiz bize ulaştı. Sizi tekrar ağırlamaktan mutluluk duyarız.</p>
+      <a href="https://qrmenusam.github.io/vefalokantasi/" class="back-btn">Menüye Dön</a>
+    </section>
+  </main>
 
   <script>
+    // Google Apps Script Web App URL'ini buraya yapıştır:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBbzLCvTH76-jjIr2LMYNvToZnsx6dmS5UiQ5SbPfPRiNl-sNrZyzyG2YS0JBxMsx8/exec";
-    const STORAGE_KEY = "vefa_admin_pass";
-    let chartInstance = null;
 
-    const loginBox = document.getElementById("loginBox");
-    const loginForm = document.getElementById("loginForm");
-    const passwordInput = document.getElementById("passwordInput");
-    const loginError = document.getElementById("loginError");
-    const loginBtn = document.getElementById("loginBtn");
-    const panelWrapper = document.getElementById("panelWrapper");
+    const form = document.getElementById("feedbackForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const thankYou = document.getElementById("thankYou");
 
-    // Sayfa açıldığında oturumda şifre varsa doğrudan doğrula
-    window.addEventListener("DOMContentLoaded", () => {
-      const savedPass = sessionStorage.getItem(STORAGE_KEY);
-      if (savedPass) {
-        verifyAndLoad(savedPass, true);
-      }
-    });
-
-    loginForm.addEventListener("submit", async (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await verifyAndLoad(passwordInput.value.trim(), false);
-    });
+      errorMsg.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Gönderiliyor...";
 
-    function loadData() {
-      const pass = sessionStorage.getItem(STORAGE_KEY);
-      if (!pass) {
-        logout();
-        return;
-      }
-      verifyAndLoad(pass, true);
-    }
-
-    function logout() {
-      sessionStorage.removeItem(STORAGE_KEY);
-      panelWrapper.style.display = "none";
-      loginBox.style.display = "block";
-      passwordInput.value = "";
-      loginError.style.display = "none";
-    }
-
-    async function verifyAndLoad(password, isRefresh) {
-      loginError.style.display = "none";
-      if (!isRefresh) {
-        loginBtn.disabled = true;
-        loginBtn.textContent = "Kontrol ediliyor...";
-      } else {
-        panelWrapper.style.display = "block";
-        document.getElementById("loading").style.display = "block";
-        document.getElementById("dashboard").style.display = "none";
-      }
+      const formData = new FormData(form);
+      const payload = {
+        lezzet: formData.get("lezzet"),
+        hizmet: formData.get("hizmet"),
+        temizlik: formData.get("temizlik"),
+        nps: formData.get("nps"),
+        yorum: formData.get("yorum").trim()
+      };
 
       try {
-        const url = `${SCRIPT_URL}?sifre=${encodeURIComponent(password)}`;
-        const res = await fetch(url);
-        const result = await res.json();
+        // GitHub Pages CORS kısıtlamasına takılmamak için no-cors kullanıyoruz
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
 
-        if (!result.ok) {
-          sessionStorage.removeItem(STORAGE_KEY);
-          panelWrapper.style.display = "none";
-          loginBox.style.display = "block";
-          loginError.textContent = result.error || "Şifre hatalı.";
-          loginError.style.display = "block";
-          return;
-        }
-
-        sessionStorage.setItem(STORAGE_KEY, password);
-        loginBox.style.display = "none";
-        panelWrapper.style.display = "block";
-        renderDashboard(result.data || []);
+        form.style.display = "none";
+        thankYou.style.display = "block";
       } catch (err) {
-        if (!isRefresh) {
-          loginError.textContent = "Sunucuya bağlanılamadı. SCRIPT_URL ve dağıtım ayarlarını kontrol edin.";
-          loginError.style.display = "block";
-        } else {
-          document.getElementById("loading").textContent = "Veriler alınırken hata oluştu.";
-        }
-      } finally {
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Giriş Yap";
+        errorMsg.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Değerlendirmeyi Gönder";
       }
-    }
-
-    function renderDashboard(data) {
-      document.getElementById("loading").style.display = "none";
-      const count = data.length;
-      document.getElementById("totalCount").textContent = count;
-      document.getElementById("dashboard").style.display = "block";
-
-      if (count === 0) {
-        document.getElementById("avgLezzet").textContent = "0.0 ★";
-        document.getElementById("avgHizmet").textContent = "0.0 ★";
-        document.getElementById("avgTemizlik").textContent = "0.0 ★";
-        document.getElementById("avgNps").textContent = "0.0 / 10";
-        document.getElementById("commentsList").innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Henüz anket verisi yok.</p>';
-        return;
-      }
-
-      const avg = (key) => (data.reduce((sum, item) => sum + (item[key] || 0), 0) / count).toFixed(2);
-      const lAvg = avg("lezzet");
-      const hAvg = avg("hizmet");
-      const tAvg = avg("temizlik");
-      const nAvg = avg("nps");
-
-      document.getElementById("avgLezzet").textContent = lAvg + " ★";
-      document.getElementById("avgHizmet").textContent = hAvg + " ★";
-      document.getElementById("avgTemizlik").textContent = tAvg + " ★";
-      document.getElementById("avgNps").textContent = nAvg + " / 10";
-
-      const ctx = document.getElementById("barChart").getContext("2d");
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: ["Lezzet ve Porsiyon", "Hizmet ve İlgi", "Ortam ve Temizlik"],
-          datasets: [{
-            label: "Ortalama Puan",
-            data: [lAvg, hAvg, tAvg],
-            backgroundColor: ["#6b2421", "#b88b4a", "#8c5a3c"],
-            borderRadius: 8
-          }]
-        },
-        options: {
-          scales: { y: { beginAtZero: true, max: 5 } },
-          plugins: { legend: { display: false } }
-        }
-      });
-
-      const commentsList = document.getElementById("commentsList");
-      const withComments = data.filter(d => String(d.yorum || "").trim() !== "").reverse();
-      commentsList.innerHTML = withComments.length
-        ? withComments.map(c => `
-            <div class="comment-item">
-              <div class="comment-meta">${c.tarih} • Tavsiye: ${c.nps}/10</div>
-              <div>${String(c.yorum).replace(/</g, "&lt;")}</div>
-            </div>
-          `).join("")
-        : '<p style="color:var(--muted); font-size:0.9rem;">Henüz yazılı yorum bırakılmamış.</p>';
-    }
+    });
   </script>
 </body>
 </html>
